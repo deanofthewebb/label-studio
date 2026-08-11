@@ -539,6 +539,22 @@ const HtxRectangleView = ({ item, setShapeRef }) => {
           item.onClickRegion(e);
         }}
         listening={!suggestion && !item.annotation?.isDrawing}
+        {...(item.isReadOnly()
+          ? {
+              // safetunnel fork: a readonly rect is a "guide" box. Override only the Konva
+              // HIT graph with a stroke-only region (visible fill is untouched), so the
+              // filled interior is CLICK-THROUGH — a click inside falls to the KeyPoint tool
+              // and places a keypoint, while the outline still selects the box. Auto-parenting
+              // of the placed keypoint happens in tools/KeyPoint.js.
+              hitFunc: (ctx, shape) => {
+                ctx.beginPath();
+                ctx.rect(0, 0, shape.width(), shape.height());
+                ctx.closePath();
+                ctx.strokeShape(shape);
+              },
+              hitStrokeWidth: 12,
+            }
+          : {})}
       />
       <LabelOnRect item={item} color={regionStyles.strokeColor} strokewidth={regionStyles.strokeWidth} />
     </RegionWrapper>
